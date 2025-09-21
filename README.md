@@ -1,36 +1,129 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bank Statement Converter
 
-## Getting Started
+A modern web application that converts PDF bank statements to CSV or Excel format using AI-powered extraction.
 
-First, run the development server:
+## Features
 
+- **PDF Processing**: Extract text from both regular and scanned PDFs
+- **AI-Powered Extraction**: Uses OpenAI or DeepSeek API to intelligently parse bank statements
+- **Multiple Export Formats**: Export to CSV or Excel (XLSX)
+- **Transaction Management**: 
+  - Sort and filter transactions
+  - Search by description
+  - Filter by date range
+  - View transaction summaries
+- **Modern UI**: Clean, responsive interface built with shadcn/ui
+- **Real-time Processing**: Visual feedback with progress indicators
+- **Error Handling**: Comprehensive error messages and recovery options
+
+## Tech Stack
+
+- **Next.js 14** (App Router)
+- **TypeScript** for type safety
+- **shadcn/ui** for UI components
+- **Tailwind CSS** for styling
+- **pdf-parse** for PDF text extraction
+- **Tesseract.js** for OCR on scanned PDFs
+- **OpenAI/DeepSeek API** for intelligent data extraction
+- **React Dropzone** for file uploads
+- **xlsx** for Excel generation
+- **papaparse** for CSV operations
+
+## Prerequisites
+
+- Node.js 18+ and npm
+
+## Installation
+
+1. Clone the repository:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd bank-statement-converter
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Install dependencies:
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Run the development server:
+```bash
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. Open [http://localhost:3000](http://localhost:3000) in your browser
 
-## Learn More
+## Usage
 
-To learn more about Next.js, take a look at the following resources:
+1. **Upload PDFs**: Drag and drop bank statement PDFs or click to browse
+2. **Processing**: The app will automatically:
+   - Extract text from the PDF
+   - Send it to AI for analysis
+   - Parse transactions with dates, descriptions, amounts, and categories
+3. **Review**: View extracted transactions in the sortable table
+4. **Export**: Download as CSV or Excel file
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## API Configuration
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The application uses DeepSeek AI for transaction extraction. The API key is configured server-side in the `.env.local` file for security.
 
-## Deploy on Vercel
+To configure the API key:
+1. Create a `.env.local` file in the project root
+2. Add: `DEEPSEEK_API_KEY=your-api-key-here`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## File Processing
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The application uses a two-step approach for PDF processing:
+
+1. **Text Extraction**: First attempts to extract text using pdf-parse
+2. **OCR Fallback**: If text extraction fails or yields poor results, falls back to Tesseract.js OCR
+
+## Export Options
+
+- **CSV**: Standard comma-separated values format
+- **Excel**: XLSX format with auto-sized columns
+- Both formats include transaction date, description, type, amount, balance, and category
+
+## Development
+
+### Project Structure
+
+```
+/app
+├── page.tsx          # Main application page
+├── layout.tsx        # Root layout
+└── api/              # API routes
+    ├── upload/       # File upload endpoint
+    ├── process/      # PDF processing endpoint
+    └── download/     # Export endpoints
+
+/components
+├── FileUploader.tsx      # Drag-and-drop upload component
+└── TransactionTable.tsx  # Transaction display table
+
+/lib
+├── pdf-processor.ts  # PDF text extraction utilities
+├── ai-extractor.ts   # AI integration for data extraction
+└── export-utils.ts   # CSV/Excel export utilities
+
+/types
+└── index.ts         # TypeScript type definitions
+```
+
+### Environment Variables
+
+No environment variables are required. API keys are managed client-side.
+
+## Limitations
+
+- Maximum file size: 10MB per PDF
+- OCR processing may be slower for large scanned PDFs
+- AI extraction accuracy depends on the bank statement format
+- Some complex table layouts may require manual adjustment
+
+## Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+## License
+
+This project is licensed under the MIT License.

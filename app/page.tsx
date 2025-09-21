@@ -1,103 +1,298 @@
-import Image from "next/image";
+"use client";
+
+import React, { useState, useCallback } from 'react';
+import { FileUploader } from '@/components/FileUploader';
+import { TransactionTable } from '@/components/TransactionTable';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Progress } from '@/components/ui/progress';
+import { FileSpreadsheet, FileText, AlertCircle, CheckCircle, Loader2 } from 'lucide-react';
+import { Toaster, toast } from 'sonner';
+import { FileUploadStatus, ProcessingStatus, Transaction, ExportOptions } from '@/types';
+import { ExportUtils } from '@/lib/export-utils';
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [files, setFiles] = useState<FileUploadStatus[]>([]);
+  const [allTransactions, setAllTransactions] = useState<Transaction[]>([]);
+  const [processingStatus, setProcessingStatus] = useState<ProcessingStatus>({
+    stage: 'idle',
+    progress: 0,
+    message: ''
+  });
+  const [dateRange, setDateRange] = useState<{ start: Date | null; end: Date | null }>({ 
+    start: null, 
+    end: null 
+  });
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+  const handleFilesAdded = useCallback((newFiles: File[]) => {
+    const fileStatuses: FileUploadStatus[] = newFiles.map(file => ({
+      id: `${Date.now()}-${file.name}`,
+      file,
+      status: 'pending',
+      progress: 0
+    }));
+    setFiles(prev => [...prev, ...fileStatuses]);
+    
+    // Process files immediately
+    fileStatuses.forEach(fileStatus => {
+      processFile(fileStatus);
+    });
+  }, []);
+
+  const processFile = async (fileStatus: FileUploadStatus) => {
+    let progressInterval: NodeJS.Timeout | undefined;
+    
+    // Update file status to processing
+    setFiles(prev => prev.map(f => 
+      f.id === fileStatus.id ? { ...f, status: 'processing', progress: 20 } : f
+    ));
+
+    setProcessingStatus({
+      stage: 'extracting',
+      progress: 30,
+      message: `Extracting text from ${fileStatus.file.name}...`
+    });
+
+    try {
+      const formData = new FormData();
+      formData.append('file', fileStatus.file);
+
+      // Update progress
+      setFiles(prev => prev.map(f => 
+        f.id === fileStatus.id ? { ...f, progress: 50 } : f
+      ));
+
+      setProcessingStatus({
+        stage: 'processing',
+        progress: 60,
+        message: 'Analyzing all transactions with AI (this may take 1-2 minutes for large documents)...'
+      });
+      
+      // Update progress periodically
+      progressInterval = setInterval(() => {
+        setProcessingStatus(prev => ({
+          ...prev,
+          progress: Math.min(prev.progress + 5, 90)
+        }));
+      }, 2000);
+
+      // Add timeout to prevent hanging requests
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 180000); // 3 minute timeout for large documents
+
+      try {
+        const response = await fetch('/api/process', {
+          method: 'POST',
+          body: formData,
+          signal: controller.signal
+        });
+        
+        clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        const errorMessage = errorData.details 
+          ? `${errorData.error}\n${errorData.details}`
+          : errorData.error || 'Failed to process file';
+        throw new Error(errorMessage);
+      }
+
+      const result = await response.json();
+      
+      // Clear progress interval
+      if (progressInterval) clearInterval(progressInterval);
+      
+      // Update file status with results
+      setFiles(prev => prev.map(f => 
+        f.id === fileStatus.id ? { 
+          ...f, 
+          status: 'completed', 
+          progress: 100,
+          transactions: result.transactions 
+        } : f
+      ));
+
+      // Add transactions to the main list
+      setAllTransactions(prev => [...prev, ...result.transactions]);
+
+      setProcessingStatus({
+        stage: 'completed',
+        progress: 100,
+        message: `Successfully extracted ${result.transactions.length} transactions`
+      });
+
+      toast.success(`Processed ${fileStatus.file.name}`, {
+        description: `Found ${result.transactions.length} transactions`
+      });
+      
+      } catch (timeoutError) {
+        if (timeoutError instanceof Error && timeoutError.name === 'AbortError') {
+          throw new Error('Request timed out. The PDF processing is taking too long.');
+        }
+        throw timeoutError;
+      }
+
+    } catch (error) {
+      console.error('Processing error:', error);
+      
+      // Clear progress interval if it exists
+      if (progressInterval) {
+        clearInterval(progressInterval);
+      }
+      
+      setFiles(prev => prev.map(f => 
+        f.id === fileStatus.id ? { 
+          ...f, 
+          status: 'error', 
+          error: error instanceof Error ? error.message : 'Processing failed' 
+        } : f
+      ));
+
+      setProcessingStatus({
+        stage: 'error',
+        progress: 0,
+        message: 'Failed to process file',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+
+      toast.error('Processing failed', {
+        description: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  };
+
+  const handleFileRemove = (id: string) => {
+    setFiles(prev => {
+      const fileToRemove = prev.find(f => f.id === id);
+      if (fileToRemove?.transactions) {
+        // Remove transactions associated with this file
+        const transactionIds = fileToRemove.transactions.map(t => t.id);
+        setAllTransactions(prev => prev.filter(t => !transactionIds.includes(t.id)));
+      }
+      return prev.filter(f => f.id !== id);
+    });
+  };
+
+  const handleExport = async (format: 'csv' | 'xlsx') => {
+    if (allTransactions.length === 0) {
+      toast.error('No transactions to export');
+      return;
+    }
+
+    try {
+      const exportOptions: ExportOptions = {
+        format,
+        dateRange: dateRange.start && dateRange.end ? dateRange : undefined,
+        includeBalance: true,
+        includeCategory: true
+      };
+
+      if (format === 'csv') {
+        const csv = ExportUtils.generateCSV(allTransactions, exportOptions);
+        ExportUtils.downloadFile(csv, `transactions_${Date.now()}.csv`, 'csv');
+        toast.success('CSV file downloaded successfully');
+      } else {
+        const excel = ExportUtils.generateExcel(allTransactions, exportOptions);
+        ExportUtils.downloadFile(excel, `transactions_${Date.now()}.xlsx`, 'xlsx');
+        toast.success('Excel file downloaded successfully');
+      }
+    } catch (error) {
+      console.error('Export error:', error);
+      toast.error('Failed to export file');
+    }
+  };
+
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Toaster position="top-right" />
+      
+      {/* Header */}
+      <header className="border-b">
+        <div className="container mx-auto px-4 py-6">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Bank Statement Converter</h1>
+            <p className="text-muted-foreground mt-1">
+              Convert PDF bank statements to CSV or Excel format with AI-powered extraction
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <main className="container mx-auto px-4 py-8">
+        <div className="space-y-8">
+          {/* Upload Section */}
+          <Card className="p-6">
+            <h2 className="text-xl font-semibold mb-4">Upload Bank Statements</h2>
+            <FileUploader
+              files={files}
+              onFilesAdded={handleFilesAdded}
+              onFileRemove={handleFileRemove}
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+          </Card>
+
+          {/* Processing Status */}
+          {processingStatus.stage !== 'idle' && (
+            <Card className="p-6">
+              <h3 className="text-lg font-semibold mb-4">Processing Status</h3>
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  {processingStatus.stage === 'processing' && (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  )}
+                  {processingStatus.stage === 'completed' && (
+                    <CheckCircle className="h-4 w-4 text-green-600" />
+                  )}
+                  {processingStatus.stage === 'error' && (
+                    <AlertCircle className="h-4 w-4 text-red-600" />
+                  )}
+                  <span className="text-sm">{processingStatus.message}</span>
+                </div>
+                {processingStatus.stage !== 'error' && (
+                  <Progress value={processingStatus.progress} />
+                )}
+                {processingStatus.error && (
+                  <Alert variant="destructive">
+                    <AlertCircle className="h-4 w-4" />
+                    <AlertDescription>{processingStatus.error}</AlertDescription>
+                  </Alert>
+                )}
+              </div>
+            </Card>
+          )}
+
+          {/* Results Section */}
+          {allTransactions.length > 0 && (
+            <Card className="p-6">
+              <div className="mb-6 flex items-center justify-between">
+                <h2 className="text-xl font-semibold">Extracted Transactions</h2>
+                <div className="flex gap-2">
+                  <Button
+                    onClick={() => handleExport('csv')}
+                    variant="outline"
+                    className="gap-2"
+                  >
+                    <FileText className="h-4 w-4" />
+                    Export CSV
+                  </Button>
+                  <Button
+                    onClick={() => handleExport('xlsx')}
+                    className="gap-2"
+                  >
+                    <FileSpreadsheet className="h-4 w-4" />
+                    Export Excel
+                  </Button>
+                </div>
+              </div>
+              <TransactionTable 
+                transactions={allTransactions}
+                onDateRangeChange={(start, end) => setDateRange({ start, end })}
+              />
+            </Card>
+          )}
         </div>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
     </div>
   );
 }
