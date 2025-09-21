@@ -66,7 +66,7 @@ export default function Home() {
       setProcessingStatus({
         stage: 'processing',
         progress: 60,
-        message: 'Analyzing all transactions with AI (this may take 1-2 minutes for large documents)...'
+        message: 'Analyzing all transactions with AI using parallel processing (optimized for large documents)...'
       });
       
       // Update progress periodically
@@ -77,9 +77,9 @@ export default function Home() {
         }));
       }, 2000);
 
-      // Add timeout to prevent hanging requests
+      // Add timeout to prevent hanging requests - increased for large documents
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 180000); // 3 minute timeout for large documents
+      const timeoutId = setTimeout(() => controller.abort(), 300000); // 5 minute timeout for very large documents
 
       try {
         const response = await fetch('/api/process', {

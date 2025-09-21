@@ -92,11 +92,12 @@ Return format:
     }
   }
 
-  // Alternative implementation using DeepSeek API
+  // Alternative implementation using DeepSeek API with retry logic
   static async extractWithDeepSeek(
     request: AIExtractionRequest,
     apiKey: string,
-    baseURL: string = 'https://api.deepseek.com/v1'
+    baseURL: string = 'https://api.deepseek.com/v1',
+    retries: number = 2
   ): Promise<AIExtractionResponse> {
     const openai = new OpenAI({
       apiKey,
@@ -104,7 +105,14 @@ Return format:
       dangerouslyAllowBrowser: false // Server-side only
     });
 
-    try {
+    let lastError;
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      try {
+        if (attempt > 0) {
+          console.log(`Retry attempt ${attempt} for chunk processing...`);
+          // Add delay between retries
+          await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+        }
       const completion = await openai.chat.completions.create({
         model: "deepseek-chat",
         messages: [
@@ -139,7 +147,9 @@ Return format:
 }`
           }
         ],
-        temperature: 0.1
+        temperature: 0.1,
+        max_tokens: 4096, // Increased token limit for better responses
+        timeout: 60000 // 60 second timeout per API call for large chunks
       });
 
       let content = completion.choices[0].message.content || '';
@@ -265,9 +275,16 @@ Return format:
           end: new Date(response.dateRange.end)
         } : undefined
       };
-    } catch (error) {
-      console.error('DeepSeek extraction error:', error);
-      throw new Error('Failed to extract transactions using DeepSeek');
+        // If we reach here, the attempt was successful, break out of retry loop
+        break;
+      } catch (error) {
+        lastError = error;
+        console.error(`DeepSeek extraction error (attempt ${attempt + 1}):`, error);
+        if (attempt === retries) {
+          // Last attempt failed, throw the error
+          throw new Error(`Failed to extract transactions using DeepSeek after ${retries + 1} attempts: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        }
+      }
     }
   }
 }

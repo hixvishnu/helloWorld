@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { PDFProcessor } from '@/lib/pdf-processor';
 import { AIExtractor } from '@/lib/ai-extractor';
 
+// Configure API route for long-running operations
+export const maxDuration = 300; // 5 minutes
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData();
@@ -45,12 +50,12 @@ export async function POST(request: NextRequest) {
     
     let transactions;
     
-    // If text is too large (>8k chars), try processing in chunks
-    if (extractionResult.text.length > 8000) {
+    // If text is too large (>6k chars), try processing in chunks
+    if (extractionResult.text.length > 6000) {
       console.log('Document is large, processing in chunks...');
       
-      // Split the text into smaller chunks to avoid token limits
-      const chunkSize = 5000; // Reduced from 10000
+      // Split the text into optimal chunks for better parallel processing
+      const chunkSize = 4000; // Smaller chunks for faster processing
       const chunks = [];
       let currentChunk = '';
       const lines = extractionResult.text.split('\n');
@@ -69,37 +74,72 @@ export async function POST(request: NextRequest) {
       
       console.log(`Split into ${chunks.length} chunks`);
       
-      // Process each chunk
+      // Process chunks with reduced concurrency for better reliability
+      const concurrencyLimit = 2; // Process up to 2 chunks simultaneously to reduce API load
       const allTransactions: any[] = [];
       let bankName: string | null = null;
       let accountNumber: string | null = null;
       let dateRange: { start: Date; end: Date; } | null = null;
       
-      for (let i = 0; i < chunks.length; i++) {
-        console.log(`Processing chunk ${i + 1}/${chunks.length}, length: ${chunks[i].length}`);
+      // Function to process a single chunk
+      const processChunk = async (chunk: string, index: number) => {
+        console.log(`Processing chunk ${index + 1}/${chunks.length}, length: ${chunk.length}`);
         try {
           const chunkResult = await AIExtractor.extractWithDeepSeek(
-            { text: chunks[i] },
+            { text: chunk },
             apiKey
           );
           
-          if (chunkResult.transactions) {
-            allTransactions.push(...chunkResult.transactions);
-          }
+          console.log(`Chunk ${index + 1} completed successfully with ${chunkResult.transactions?.length || 0} transactions`);
           
-          // Use bank info from first chunk that has it
-          if (!bankName && chunkResult.bankName) {
-            bankName = chunkResult.bankName;
-          }
-          if (!accountNumber && chunkResult.accountNumber) {
-            accountNumber = chunkResult.accountNumber;
-          }
-          if (!dateRange && chunkResult.dateRange) {
-            dateRange = chunkResult.dateRange;
-          }
+          return {
+            success: true,
+            result: chunkResult as any,
+            index
+          };
         } catch (chunkError) {
-          console.error(`Error processing chunk ${i + 1}:`, chunkError);
+          console.error(`Error processing chunk ${index + 1}:`, chunkError);
+          return {
+            success: false,
+            error: chunkError,
+            index
+          };
         }
+      };
+      
+      // Process chunks in batches with concurrency limit
+      for (let i = 0; i < chunks.length; i += concurrencyLimit) {
+        const batch = chunks.slice(i, i + concurrencyLimit);
+        const batchPromises = batch.map((chunk, batchIndex) => 
+          processChunk(chunk, i + batchIndex)
+        );
+        
+        const batchResults = await Promise.allSettled(batchPromises);
+        
+        for (const result of batchResults) {
+          if (result.status === 'fulfilled' && result.value.success) {
+            const chunkResult = result.value.result;
+            
+            if (chunkResult.transactions) {
+              allTransactions.push(...chunkResult.transactions);
+            }
+            
+            // Use bank info from first chunk that has it
+            if (!bankName && chunkResult.bankName) {
+              bankName = chunkResult.bankName;
+            }
+            if (!accountNumber && chunkResult.accountNumber) {
+              accountNumber = chunkResult.accountNumber;
+            }
+            if (!dateRange && chunkResult.dateRange) {
+              dateRange = chunkResult.dateRange;
+            }
+          }
+        }
+        
+        const processedChunks = Math.min(i + concurrencyLimit, chunks.length);
+        const successfulChunks = batchResults.filter(r => r.status === 'fulfilled' && r.value.success).length;
+        console.log(`Completed batch ${Math.floor(i/concurrencyLimit) + 1}/${Math.ceil(chunks.length/concurrencyLimit)} - processed ${processedChunks}/${chunks.length} chunks (${successfulChunks} successful), total transactions so far: ${allTransactions.length}`);
       }
       
       transactions = {
