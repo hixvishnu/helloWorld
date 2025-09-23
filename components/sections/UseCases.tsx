@@ -9,7 +9,6 @@ import {
   Users, 
   Calculator,
   TrendingUp,
-  FileText,
   PieChart,
   Briefcase,
   Target,

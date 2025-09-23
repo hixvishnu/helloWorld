@@ -1,7 +1,6 @@
 import { ExtractionResult } from '@/types';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const PDFParser = require('pdf2json');
+import PDFParser from 'pdf2json';
 
 export class PDFProcessor {
   private static async extractTextFromPDF(buffer: Buffer): Promise<ExtractionResult | null> {
@@ -9,8 +8,8 @@ export class PDFProcessor {
       try {
         const pdfParser = new PDFParser();
 
-        pdfParser.on('pdfParser_dataError', (errData: { parserError: string }) => {
-          console.error('PDF Parser Error:', errData.parserError);
+        pdfParser.on('pdfParser_dataError', (errData: { parserError: Error } | Error) => {
+          console.error('PDF Parser Error:', errData instanceof Error ? errData.message : errData.parserError);
           resolve(null);
         });
 

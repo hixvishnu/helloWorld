@@ -10,7 +10,6 @@ import {
   Crown,
   Zap,
   FileSpreadsheet,
-  Download,
   Clock,
   Shield,
   Star

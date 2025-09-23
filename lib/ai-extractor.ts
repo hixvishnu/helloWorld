@@ -105,7 +105,6 @@ Return format:
       dangerouslyAllowBrowser: false // Server-side only
     });
 
-    let lastError;
     for (let attempt = 0; attempt <= retries; attempt++) {
       try {
         if (attempt > 0) {
@@ -210,8 +209,9 @@ Return format:
                     const transaction = JSON.parse(currentTransaction);
                     transactions.push(transaction);
                     currentTransaction = '';
-                  } catch (e) {
+                  } catch (parseErr) {
                     console.log('Failed to parse transaction:', currentTransaction.substring(0, 100));
+                    console.error('Parse error:', parseErr);
                   }
                 }
                 continue;
@@ -278,7 +278,7 @@ Return format:
         } : undefined
       };
       } catch (error) {
-        lastError = error;
+        console.error('Processing attempt failed:', error);
         console.error(`DeepSeek extraction error (attempt ${attempt + 1}):`, error);
         if (attempt === retries) {
           // Last attempt failed, throw the error
