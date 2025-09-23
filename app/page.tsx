@@ -3,6 +3,14 @@
 import React, { useState, useCallback } from 'react';
 import { FileUploader } from '@/components/FileUploader';
 import { TransactionTable } from '@/components/TransactionTable';
+import { Header } from '@/components/Header';
+import { Footer } from '@/components/Footer';
+import { Features } from '@/components/sections/Features';
+import { HowItWorks } from '@/components/sections/HowItWorks';
+import { UseCases } from '@/components/sections/UseCases';
+import { SocialProof } from '@/components/sections/SocialProof';
+import { Pricing } from '@/components/sections/Pricing';
+import { FAQ } from '@/components/sections/FAQ';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -205,25 +213,15 @@ export default function Home() {
 
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background flex flex-col">
       <Toaster position="top-right" />
       
-      {/* Header */}
-      <header className="border-b">
-        <div className="container mx-auto px-4 py-6">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">Bank Statement Converter</h1>
-            <p className="text-muted-foreground mt-1">
-              Convert PDF bank statements to CSV or Excel format with AI-powered extraction
-            </p>
-          </div>
-        </div>
-      </header>
+      <Header />
 
-      <main className="container mx-auto px-4 py-8">
+      <main className="flex-1 container mx-auto px-4 py-8">
         <div className="space-y-8">
           {/* Upload Section */}
-          <Card className="p-6">
+          <Card className="p-6" data-upload-section>
             <h2 className="text-xl font-semibold mb-4">Upload Bank Statements</h2>
             <FileUploader
               files={files}
@@ -293,6 +291,16 @@ export default function Home() {
           )}
         </div>
       </main>
+      
+      {/* Landing Page Sections */}
+      <Features />
+      <HowItWorks />
+      <UseCases />
+      <SocialProof />
+      <Pricing />
+      <FAQ />
+      
+      <Footer />
     </div>
   );
 }
