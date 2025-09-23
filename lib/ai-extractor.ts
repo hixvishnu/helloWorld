@@ -148,7 +148,8 @@ Return format:
           }
         ],
         temperature: 0.1,
-        max_tokens: 4096, // Increased token limit for better responses
+        max_tokens: 4096 // Increased token limit for better responses
+      }, {
         timeout: 60000 // 60 second timeout per API call for large chunks
       });
 
@@ -245,7 +246,7 @@ Return format:
           console.log('Recovered', transactions.length, 'complete transactions from truncated JSON');
         } catch (recoveryError) {
           console.error('Recovery error:', recoveryError);
-          throw new Error('Failed to parse AI response: ' + parseError.message);
+          throw new Error('Failed to parse AI response: ' + (parseError instanceof Error ? parseError.message : 'Unknown error'));
         }
       }
       
@@ -266,6 +267,7 @@ Return format:
         category: t.category || undefined
       }));
 
+      // If we reach here, the attempt was successful, return the result
       return {
         transactions,
         bankName: response.bankName,
@@ -275,8 +277,6 @@ Return format:
           end: new Date(response.dateRange.end)
         } : undefined
       };
-        // If we reach here, the attempt was successful, break out of retry loop
-        break;
       } catch (error) {
         lastError = error;
         console.error(`DeepSeek extraction error (attempt ${attempt + 1}):`, error);
@@ -286,5 +286,8 @@ Return format:
         }
       }
     }
+    
+    // This should never be reached, but added for TypeScript completeness
+    throw new Error('Unexpected error: retry loop completed without success or failure');
   }
 }

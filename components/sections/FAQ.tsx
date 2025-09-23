@@ -141,7 +141,7 @@ export function FAQ() {
               <div>
                 <h3 className="text-xl font-semibold mb-2">Still have questions?</h3>
                 <p className="text-muted-foreground mb-4">
-                  Can't find the answer you're looking for? Our support team is here to help.
+                  Can&apos;t find the answer you&apos;re looking for? Our support team is here to help.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3 justify-center">
                   <a 

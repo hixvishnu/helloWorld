@@ -52,7 +52,7 @@ export async function POST(
     } else {
       const excel = ExportUtils.generateExcel(processedTransactions, exportOptions);
       
-      return new NextResponse(excel, {
+      return new NextResponse(new Uint8Array(excel), {
         headers: {
           'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
           'Content-Disposition': 'attachment; filename="transactions.xlsx"'

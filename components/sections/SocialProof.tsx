@@ -191,7 +191,7 @@ export function SocialProof() {
                     
                     {/* Content */}
                     <p className="text-muted-foreground italic">
-                      "{testimonial.content}"
+                      &ldquo;{testimonial.content}&rdquo;
                     </p>
                     
                     {/* Author */}

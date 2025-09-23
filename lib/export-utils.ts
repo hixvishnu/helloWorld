@@ -106,7 +106,7 @@ export class ExportUtils {
   ): void {
     const blob = type === 'csv' 
       ? new Blob([content as string], { type: 'text/csv;charset=utf-8;' })
-      : new Blob([content as Buffer], { 
+      : new Blob([new Uint8Array(content as Buffer)], {
           type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
         });
 

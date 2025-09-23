@@ -127,7 +127,7 @@ export function Footer() {
               </Button>
             </div>
             <div className="text-xs text-muted-foreground">
-              <p>Need help? We're here to assist you with your bank statement conversion needs.</p>
+              <p>Need help? We&apos;re here to assist you with your bank statement conversion needs.</p>
             </div>
           </div>
         </div>
@@ -167,7 +167,7 @@ export function Footer() {
           <div className="flex items-center justify-center space-x-2 text-xs text-muted-foreground">
             <Shield className="h-4 w-4 text-green-500" />
             <span>
-              Your data is processed locally and securely. We don't store your bank statements.
+              Your data is processed locally and securely. We don&apos;t store your bank statements.
             </span>
           </div>
         </div>

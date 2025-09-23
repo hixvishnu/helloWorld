@@ -1,26 +1,28 @@
 import { ExtractionResult } from '@/types';
 
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const PDFParser = require('pdf2json');
+
 export class PDFProcessor {
   private static async extractTextFromPDF(buffer: Buffer): Promise<ExtractionResult | null> {
     return new Promise((resolve) => {
       try {
-        const PDFParser = require('pdf2json');
         const pdfParser = new PDFParser();
 
-        pdfParser.on('pdfParser_dataError', (errData: any) => {
+        pdfParser.on('pdfParser_dataError', (errData: { parserError: string }) => {
           console.error('PDF Parser Error:', errData.parserError);
           resolve(null);
         });
 
-        pdfParser.on('pdfParser_dataReady', (pdfData: any) => {
+        pdfParser.on('pdfParser_dataReady', (pdfData: { Pages?: Array<{ Texts?: Array<{ R?: Array<{ T?: string }> }> }> }) => {
           try {
             // Extract text from all pages
             let fullText = '';
             
             if (pdfData && pdfData.Pages) {
-              pdfData.Pages.forEach((page: any) => {
+              pdfData.Pages.forEach((page) => {
                 if (page.Texts) {
-                  page.Texts.forEach((textItem: any) => {
+                  page.Texts.forEach((textItem) => {
                     if (textItem.R && textItem.R[0] && textItem.R[0].T) {
                       // Decode the text (pdf2json encodes text)
                       const decodedText = decodeURIComponent(textItem.R[0].T);

@@ -191,7 +191,7 @@ export default function Home() {
     try {
       const exportOptions: ExportOptions = {
         format,
-        dateRange: dateRange.start && dateRange.end ? dateRange : undefined,
+        dateRange: dateRange.start && dateRange.end ? { start: dateRange.start, end: dateRange.end } : undefined,
         includeBalance: true,
         includeCategory: true
       };

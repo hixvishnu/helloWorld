@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { PDFProcessor } from '@/lib/pdf-processor';
 import { AIExtractor } from '@/lib/ai-extractor';
+import { Transaction } from '@/types';
 
 // Configure API route for long-running operations
 export const maxDuration = 300; // 5 minutes
@@ -76,7 +77,7 @@ export async function POST(request: NextRequest) {
       
       // Process chunks with reduced concurrency for better reliability
       const concurrencyLimit = 2; // Process up to 2 chunks simultaneously to reduce API load
-      const allTransactions: any[] = [];
+      const allTransactions: Transaction[] = [];
       let bankName: string | null = null;
       let accountNumber: string | null = null;
       let dateRange: { start: Date; end: Date; } | null = null;
@@ -94,7 +95,7 @@ export async function POST(request: NextRequest) {
           
           return {
             success: true,
-            result: chunkResult as any,
+            result: chunkResult,
             index
           };
         } catch (chunkError) {
@@ -120,18 +121,18 @@ export async function POST(request: NextRequest) {
           if (result.status === 'fulfilled' && result.value.success) {
             const chunkResult = result.value.result;
             
-            if (chunkResult.transactions) {
+            if (chunkResult && chunkResult.transactions) {
               allTransactions.push(...chunkResult.transactions);
             }
             
             // Use bank info from first chunk that has it
-            if (!bankName && chunkResult.bankName) {
+            if (chunkResult && !bankName && chunkResult.bankName) {
               bankName = chunkResult.bankName;
             }
-            if (!accountNumber && chunkResult.accountNumber) {
+            if (chunkResult && !accountNumber && chunkResult.accountNumber) {
               accountNumber = chunkResult.accountNumber;
             }
-            if (!dateRange && chunkResult.dateRange) {
+            if (chunkResult && !dateRange && chunkResult.dateRange) {
               dateRange = chunkResult.dateRange;
             }
           }

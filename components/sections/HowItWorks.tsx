@@ -138,7 +138,7 @@ export function HowItWorks() {
             </p>
             <Button size="lg" onClick={scrollToUpload} className="gap-2">
               <Upload className="h-5 w-5" />
-              Start Converting Now - It's Free
+              Start Converting Now - It&apos;s Free
             </Button>
           </div>
         </div>
