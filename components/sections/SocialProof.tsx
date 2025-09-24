@@ -139,34 +139,6 @@ export function SocialProof() {
           })}
         </div>
 
-        {/* Security Features */}
-        <div className="mb-16">
-          <div className="text-center mb-12">
-            <h3 className="text-2xl font-bold mb-4">Security & Privacy First</h3>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Your data security is our top priority. We implement industry-leading security measures
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {securityFeatures.map((feature, index) => {
-              const IconComponent = feature.icon;
-              return (
-                <div key={index} className="text-center space-y-4 p-6 rounded-lg bg-muted/20 hover:bg-muted/30 transition-colors duration-300">
-                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-green-100 text-green-600">
-                    <IconComponent className="h-6 w-6" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold mb-2">{feature.title}</h4>
-                    <p className="text-sm text-muted-foreground">
-                      {feature.description}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
 
         {/* Testimonials */}
         <div className="mb-16">

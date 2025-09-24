@@ -137,56 +137,6 @@ export function UseCases() {
           })}
         </div>
 
-        {/* Key Benefits */}
-        <div className="space-y-12">
-          <div className="text-center">
-            <h3 className="text-2xl font-bold mb-4">Why Choose Our Solution?</h3>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Industry-leading technology that delivers results you can trust
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {benefits.map((benefit, index) => {
-              const IconComponent = benefit.icon;
-              return (
-                <div key={index} className="text-center space-y-4">
-                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary text-primary-foreground">
-                    <IconComponent className="h-6 w-6" />
-                  </div>
-                  <h4 className="font-semibold text-lg">{benefit.title}</h4>
-                  <p className="text-muted-foreground leading-relaxed">
-                    {benefit.description}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Bottom CTA */}
-        <div className="mt-16 text-center bg-background rounded-lg p-8 shadow-lg">
-          <div className="space-y-4">
-            <h3 className="text-2xl font-semibold">Ready to Transform Your Workflow?</h3>
-            <p className="text-muted-foreground">
-              Join thousands of professionals who save time and increase accuracy with our AI-powered converter
-            </p>
-            <div className="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground">
-              <div className="flex items-center space-x-1">
-                <CheckCircle className="h-4 w-4 text-green-500" />
-                <span>No signup required</span>
-              </div>
-              <div className="flex items-center space-x-1">
-                <CheckCircle className="h-4 w-4 text-green-500" />
-                <span>Instant results</span>
-              </div>
-              <div className="flex items-center space-x-1">
-                <CheckCircle className="h-4 w-4 text-green-500" />
-                <span>100% secure</span>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   );

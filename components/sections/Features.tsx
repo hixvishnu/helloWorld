@@ -93,32 +93,6 @@ export function Features() {
           })}
         </div>
 
-        {/* Additional Benefits Row */}
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
-          <div className="flex flex-col items-center space-y-2">
-            <div className="p-2 rounded-full bg-green-100 text-green-600">
-              <Clock className="h-5 w-5" />
-            </div>
-            <h4 className="font-medium">Saves Hours of Work</h4>
-            <p className="text-sm text-muted-foreground">Automate tedious manual data entry</p>
-          </div>
-          
-          <div className="flex flex-col items-center space-y-2">
-            <div className="p-2 rounded-full bg-blue-100 text-blue-600">
-              <Download className="h-5 w-5" />
-            </div>
-            <h4 className="font-medium">Instant Downloads</h4>
-            <p className="text-sm text-muted-foreground">Get your converted files immediately</p>
-          </div>
-          
-          <div className="flex flex-col items-center space-y-2">
-            <div className="p-2 rounded-full bg-purple-100 text-purple-600">
-              <Lock className="h-5 w-5" />
-            </div>
-            <h4 className="font-medium">No Registration Required</h4>
-            <p className="text-sm text-muted-foreground">Start converting right away</p>
-          </div>
-        </div>
       </div>
     </section>
   );

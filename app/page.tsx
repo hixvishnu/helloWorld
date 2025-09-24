@@ -3,13 +3,10 @@
 import React, { useState, useCallback } from 'react';
 import { FileUploader } from '@/components/FileUploader';
 import { TransactionTable } from '@/components/TransactionTable';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
 import { Features } from '@/components/sections/Features';
 import { HowItWorks } from '@/components/sections/HowItWorks';
 import { UseCases } from '@/components/sections/UseCases';
 import { SocialProof } from '@/components/sections/SocialProof';
-import { Pricing } from '@/components/sections/Pricing';
 import { FAQ } from '@/components/sections/FAQ';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -213,12 +210,10 @@ export default function Home() {
 
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="bg-background">
       <Toaster position="top-right" />
       
-      <Header />
-
-      <main className="flex-1 container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-8">
         <div className="space-y-8">
           {/* Upload Section */}
           <Card className="p-6" data-upload-section>
@@ -290,17 +285,14 @@ export default function Home() {
             </Card>
           )}
         </div>
-      </main>
+      </div>
       
       {/* Landing Page Sections */}
       <Features />
       <HowItWorks />
       <UseCases />
       <SocialProof />
-      <Pricing />
       <FAQ />
-      
-      <Footer />
     </div>
   );
 }

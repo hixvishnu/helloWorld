@@ -1,16 +1,19 @@
 "use client";
 
 import React from 'react';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { 
   FileSpreadsheet, 
-  Github, 
   Menu, 
   X,
   Sparkles,
   Shield,
-  Zap
+  Zap,
+  CreditCard,
+  User,
+  LayoutDashboard
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -26,7 +29,7 @@ export function Header() {
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           {/* Logo and Brand */}
-          <div className="flex items-center space-x-2">
+          <Link href="/" className="flex items-center space-x-2">
             <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary text-primary-foreground">
               <FileSpreadsheet className="h-6 w-6" />
             </div>
@@ -41,26 +44,26 @@ export function Header() {
                 </Badge>
               </div>
             </div>
-          </div>
+          </Link>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-6">
-            <div className="flex items-center space-x-4 text-sm text-muted-foreground">
-              <div className="flex items-center space-x-1">
-                <Zap className="h-4 w-4 text-yellow-500" />
-                <span>Fast Processing</span>
-              </div>
-              <div className="flex items-center space-x-1">
-                <Shield className="h-4 w-4 text-green-500" />
-                <span>Secure</span>
-              </div>
+            <div className="flex items-center space-x-6">
+              <Link href="/pricing" className="text-sm font-medium transition-colors hover:text-primary">
+                Pricing
+              </Link>
+              <Link href="/dashboard" className="text-sm font-medium transition-colors hover:text-primary">
+                Dashboard
+              </Link>
             </div>
-            <Button variant="outline" size="sm" asChild>
-              <a href="https://github.com" target="_blank" rel="noopener noreferrer">
-                <Github className="h-4 w-4 mr-2" />
-                GitHub
-              </a>
-            </Button>
+            <div className="flex items-center space-x-3">
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/auth">
+                  <User className="h-4 w-4 mr-2" />
+                  Sign In
+                </Link>
+              </Button>
+            </div>
           </nav>
 
           {/* Mobile Menu Button */}
@@ -79,22 +82,20 @@ export function Header() {
           <div className="md:hidden border-t bg-background/95 backdrop-blur">
             <div className="container mx-auto px-4 py-4">
               <nav className="flex flex-col space-y-4">
-                <div className="flex flex-col space-y-2">
-                  <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                    <Zap className="h-4 w-4 text-yellow-500" />
-                    <span>Fast AI-powered processing</span>
-                  </div>
-                  <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                    <Shield className="h-4 w-4 text-green-500" />
-                    <span>Secure local processing</span>
-                  </div>
+                <div className="flex flex-col space-y-3">
+                  <Link href="/pricing" className="flex items-center space-x-2 text-sm font-medium transition-colors hover:text-primary" onClick={() => setIsMenuOpen(false)}>
+                    <CreditCard className="h-4 w-4" />
+                    <span>Pricing</span>
+                  </Link>
+                  <Link href="/dashboard" className="flex items-center space-x-2 text-sm font-medium transition-colors hover:text-primary" onClick={() => setIsMenuOpen(false)}>
+                    <LayoutDashboard className="h-4 w-4" />
+                    <span>Dashboard</span>
+                  </Link>
+                  <Link href="/auth" className="flex items-center space-x-2 text-sm font-medium transition-colors hover:text-primary" onClick={() => setIsMenuOpen(false)}>
+                    <User className="h-4 w-4" />
+                    <span>Sign In</span>
+                  </Link>
                 </div>
-                <Button variant="outline" size="sm" className="w-fit" asChild>
-                  <a href="https://github.com" target="_blank" rel="noopener noreferrer">
-                    <Github className="h-4 w-4 mr-2" />
-                    View on GitHub
-                  </a>
-                </Button>
               </nav>
             </div>
           </div>

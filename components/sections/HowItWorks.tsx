@@ -127,35 +127,6 @@ export function HowItWorks() {
           </div>
         </div>
 
-        {/* CTA Section */}
-        <div className="mt-16 text-center">
-          <div className="space-y-4">
-            <h3 className="text-2xl font-semibold">Ready to Convert Your Bank Statement?</h3>
-            <p className="text-muted-foreground">
-              Join thousands of users who trust AiStatementConverter.com
-            </p>
-            <Button size="lg" onClick={scrollToUpload} className="gap-2">
-              <Upload className="h-5 w-5" />
-              Start Converting Now - It&apos;s Free
-            </Button>
-          </div>
-        </div>
-
-        {/* Additional Info */}
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 text-center text-sm text-muted-foreground">
-          <div className="space-y-1">
-            <div className="font-medium text-foreground">⚡ Fast Processing</div>
-            <div>Most files processed in under 60 seconds</div>
-          </div>
-          <div className="space-y-1">
-            <div className="font-medium text-foreground">🔒 Secure & Private</div>
-            <div>Your data is never stored or shared</div>
-          </div>
-          <div className="space-y-1">
-            <div className="font-medium text-foreground">📊 Multiple Formats</div>
-            <div>Export to Excel, CSV, or JSON</div>
-          </div>
-        </div>
       </div>
     </section>
   );
