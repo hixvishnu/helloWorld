@@ -13,12 +13,17 @@ import {
   Zap,
   CreditCard,
   User,
-  LayoutDashboard
+  LayoutDashboard,
+  LogOut
 } from 'lucide-react';
 import { useState } from 'react';
+import { useAuth, useUser, SignOutButton } from '@clerk/nextjs';
+import { UserButton } from '@clerk/nextjs';
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { isSignedIn } = useAuth();
+  const { user } = useUser();
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -52,17 +57,43 @@ export function Header() {
               <Link href="/pricing" className="text-sm font-medium transition-colors hover:text-primary">
                 Pricing
               </Link>
-              <Link href="/dashboard" className="text-sm font-medium transition-colors hover:text-primary">
-                Dashboard
-              </Link>
+              {isSignedIn && (
+                <Link href="/dashboard" className="text-sm font-medium transition-colors hover:text-primary">
+                  Dashboard
+                </Link>
+              )}
             </div>
             <div className="flex items-center space-x-3">
-              <Button variant="outline" size="sm" asChild>
-                <Link href="/auth">
-                  <User className="h-4 w-4 mr-2" />
-                  Sign In
-                </Link>
-              </Button>
+              {isSignedIn ? (
+                <>
+                  <span className="text-sm text-muted-foreground hidden sm:inline">
+                    Welcome, {user?.firstName || user?.emailAddresses[0]?.emailAddress}
+                  </span>
+                  <UserButton 
+                    appearance={{
+                      elements: {
+                        avatarBox: "w-8 h-8"
+                      }
+                    }}
+                    userProfileMode="navigation"
+                    userProfileUrl="/profile"
+                  />
+                </>
+              ) : (
+                <>
+                  <Button variant="outline" size="sm" asChild>
+                    <Link href="/login">
+                      <User className="h-4 w-4 mr-2" />
+                      Sign In
+                    </Link>
+                  </Button>
+                  <Button size="sm" asChild>
+                    <Link href="/sign-up">
+                      Get Started
+                    </Link>
+                  </Button>
+                </>
+              )}
             </div>
           </nav>
 
@@ -87,14 +118,37 @@ export function Header() {
                     <CreditCard className="h-4 w-4" />
                     <span>Pricing</span>
                   </Link>
-                  <Link href="/dashboard" className="flex items-center space-x-2 text-sm font-medium transition-colors hover:text-primary" onClick={() => setIsMenuOpen(false)}>
-                    <LayoutDashboard className="h-4 w-4" />
-                    <span>Dashboard</span>
-                  </Link>
-                  <Link href="/auth" className="flex items-center space-x-2 text-sm font-medium transition-colors hover:text-primary" onClick={() => setIsMenuOpen(false)}>
-                    <User className="h-4 w-4" />
-                    <span>Sign In</span>
-                  </Link>
+                  {isSignedIn && (
+                    <Link href="/dashboard" className="flex items-center space-x-2 text-sm font-medium transition-colors hover:text-primary" onClick={() => setIsMenuOpen(false)}>
+                      <LayoutDashboard className="h-4 w-4" />
+                      <span>Dashboard</span>
+                    </Link>
+                  )}
+                  {isSignedIn ? (
+                    <>
+                      <div className="flex items-center space-x-2 text-sm text-muted-foreground py-2">
+                        <User className="h-4 w-4" />
+                        <span>{user?.firstName || user?.emailAddresses[0]?.emailAddress}</span>
+                      </div>
+                      <SignOutButton>
+                        <button className="flex items-center space-x-2 text-sm font-medium transition-colors hover:text-primary text-left" onClick={() => setIsMenuOpen(false)}>
+                          <LogOut className="h-4 w-4" />
+                          <span>Sign Out</span>
+                        </button>
+                      </SignOutButton>
+                    </>
+                  ) : (
+                    <>
+                      <Link href="/login" className="flex items-center space-x-2 text-sm font-medium transition-colors hover:text-primary" onClick={() => setIsMenuOpen(false)}>
+                        <User className="h-4 w-4" />
+                        <span>Sign In</span>
+                      </Link>
+                      <Link href="/sign-up" className="flex items-center space-x-2 text-sm font-medium transition-colors hover:text-primary" onClick={() => setIsMenuOpen(false)}>
+                        <Sparkles className="h-4 w-4" />
+                        <span>Get Started</span>
+                      </Link>
+                    </>
+                  )}
                 </div>
               </nav>
             </div>
